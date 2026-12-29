@@ -8,13 +8,33 @@
 
 <p align="center"><b>HelpDesk-Hero</b> · A help desk game I built for Swan River Logistics (fictional 🇦🇺). Resolve tickets, manage AD users and groups, and respond to SIEM alerts.</p>
 
-<p align="center"><a href="#project-overview">Project overview</a> · <a href="#preview">Preview</a> · <a href="#installation">Installation</a> · <a href="#technologies-used">Technologies used</a> · <a href="#project-structure">Project structure</a> · <a href="#contributing">Contributing</a></p>
+<p align="center"><a href="#project-overview">Project overview</a> · <a href="#features">Features</a> · <a href="#preview">Preview</a> · <a href="#installation">Installation</a> · <a href="#technologies-used">Technologies used</a> · <a href="#project-structure">Project structure</a> · <a href="#contributing">Contributing</a></p>
 
 ## Project overview
 
 HelpDesk-Hero is a hands-on IT support simulator I built as part of my cybersecurity portfolio. I'm Baraka Fidel, a Perth-based professional with a Certificate IV in Cyber Security, and I wanted a fun way to practise and show the day-to-day skills of a help desk and junior SOC role: triaging tickets, managing users and access, and responding to security alerts under pressure.
 
 You play a support technician at **Swan River Logistics Pty Ltd**, a fictional Perth, WA freight company. Every ticket is a small scenario that tests how you'd handle it on the job.
+
+## Features
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/block-party-features-dark.svg">
+  <img alt="The features as an album tracklist: Ticket queue, Active Directory, File shares, Mini-SIEM, Score and patience, Ranks, Two versions, 🇦🇺 Fictional setting." src="./assets/block-party-features-light.svg" width="100%">
+</picture>
+</p>
+
+## Features
+
+- 🎫 **Ticket queue:** a CRM-style queue with work notes
+- 👤 **Active Directory:** mock users and groups, for resets, unlocks and group changes
+- 📁 **File shares:** check and grant folder access
+- 🚨 **Mini-SIEM:** a live alert feed and log to investigate
+- ⭐ **Score and patience:** fast, correct fixes earn points, and mistakes cost patience
+- 🏅 **Ranks:** earn a rank based on your performance
+- 🐍 **Two versions:** browser (HTML) and terminal (Python)
+- 🇦🇺 **Fictional setting:** Swan River Logistics Pty Ltd, Perth WA
 
 ## Preview
 
