@@ -1,5 +1,38 @@
-This is a terminal based version that is started with python helpdesk.py
-Step 1 open the folder the py is stored on
-Step 2 right click and select open in terminal 
-step 3 run - python helpdesk.py
-Step 4 Enjoy and Learn 
+# HelpDesk-Hero: Python Version
+
+The original terminal version of HelpDesk-Hero. It's a text-based help desk game where you work through support tickets as a technician at **Swan River Logistics Pty Ltd**, a fictional Perth, WA company.
+
+## Features
+
+- 10 support tickets to resolve
+- A score that rewards correct answers
+- A patience meter, so wrong choices cost you
+- Ranks based on how well you do
+
+## Requirements
+
+- Python 3.8 or newer
+- No extra libraries (standard library only)
+
+## Run it
+
+```bash
+python helpdesk.py
+```
+
+On some systems use `python3 helpdesk.py` instead.
+
+## How to play
+
+1. Start the game from a terminal.
+2. Read each ticket as it appears.
+3. Choose the best action from the options.
+4. Keep your score up and your users' patience from reaching zero.
+5. Finish all 10 tickets to see your final rank.
+
+## Notes
+
+- All names and scenarios are fictional.
+- Want more? Try the [browser version](../html/), which adds a CRM, Active Directory, file shares and a mini-SIEM.
+
+Back to the [main project README](../README.md).
