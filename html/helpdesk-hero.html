@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help Desk Hero | Swan River Logistics IT</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--txt:#e6edf3;--mut:#8b949e;--blue:#58a6ff;--green:#3fb950;--red:#f85149;--amber:#d29922;--purple:#bc8cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 system-ui,Segoe UI,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);background:#010409}
+h1{margin:0;font-size:20px}h1 span{color:var(--blue)}
+.stats{display:flex;gap:18px;align-items:center}
+.stat b{color:var(--blue)}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card h2{margin:0 0 10px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.ticket{padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer}
+.ticket:hover{border-color:var(--blue)}.ticket.sel{border-color:var(--blue);background:#0d2238}
+.ticket.done{opacity:.45;text-decoration:line-through;cursor:default}
+.pri{font-size:11px;padding:2px 8px;border-radius:99px;margin-left:6px}
+.High{background:#3d1214;color:var(--red)}.Med{background:#3a2b08;color:var(--amber)}.Low{background:#0f2d17;color:var(--green)}
+textarea{width:100%;min-height:70px;background:#0d1117;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:8px;margin:8px 0;font:inherit}
+button,select{background:#21262d;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.go{background:#238636;border-color:#2ea043;font-weight:600}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mut);font-weight:500;font-size:12px}
+.chip{font-size:11px;padding:2px 8px;border-radius:99px;background:#21262d;margin-right:3px;display:inline-block}
+.locked{background:#3d1214;color:var(--red)}.ok{background:#0f2d17;color:var(--green)}
+.folder{padding:8px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.folder code{color:var(--amber)}
+.log{font:12px ui-monospace,Consolas,monospace;max-height:190px;overflow:auto;background:#010409;border:1px solid var(--line);border-radius:6px;padding:8px}
+.log div{margin-bottom:3px}.info{color:var(--mut)}.warn{color:var(--amber)}.crit{color:var(--red)}.good{color:var(--green)}
+.alert{border-left:3px solid var(--red);padding:6px 10px;margin:8px 0;background:#1b0f10;border-radius:4px}
+.msg{padding:8px;border-radius:6px;margin-top:8px;min-height:20px}
+.over{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:20px}
+.over .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:28px;text-align:center;max-width:420px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🎧 Help Desk <span>Hero</span></h1><div style="color:var(--mut);font-size:12px">Swan River Logistics Pty Ltd · IT Service Desk · Perth, WA 🇦🇺</div></div>
+  <div class="stats">
+    <div class="stat">Score: <b id="score">0</b></div>
+    <div class="stat">Patience: <b id="pat"></b></div>
+    <div class="stat">Rank: <b id="rank"></b></div>
+    <button onclick="newGame()">Restart</button>
+  </div>
+</header>
+<main>
+  <section class="card"><h2>📋 CRM - Ticket Queue</h2><div id="tickets"></div><div id="detail"></div></section>
+  <section class="card"><h2>👥 Active Directory</h2><div id="ad"></div></section>
+  <section class="card"><h2>📁 File Server</h2><div id="files"></div></section>
+  <section class="card"><h2>🛡️ Mini SIEM</h2><div id="alerts"></div><div class="log" id="log"></div></section>
+</main>
+<div class="over" id="over"><div class="box"><h2 id="ot"></h2><p id="op"></p><button class="go" onclick="newGame()">Play again</button></div></div>
+
+<script>
+const RANKS=[[0,"Intern on the Phones"],[20,"Tier 1 Tech"],[40,"Tier 2 Tech"],[60,"Help Desk Hero"]];
+const GROUPS=["gg_Staff","DL_Finance_R","DL_HR_M"];
+let S;
+
+function newGame(){
+  S={score:0,patience:3,sel:null,solved:[],
+    users:{
+      dave:{name:"Dave Smith",dept:"Accounts",locked:true,pw:false,groups:["gg_Staff"]},
+      ben:{name:"Ben Taylor",dept:"New Starter",locked:false,pw:false,groups:[]},
+      linda:{name:"Linda Brown",dept:"Boss",locked:false,pw:false,groups:["gg_Staff"]},
+      kim:{name:"Kim Nguyen",dept:"Director",locked:false,pw:false,groups:["gg_Staff","DL_Finance_R"]},
+      zoe:{name:"Zoe Carter",dept:"HR",locked:false,pw:false,groups:["gg_Staff","DL_HR_M"]},
+      tom:{name:"Tom Wilson",dept:"Warehouse",locked:false,pw:false,groups:["gg_Staff"]}
+    },
+    folders:[{p:"\\\\FS01\\Shared",g:"gg_Staff"},{p:"\\\\FS01\\Finance",g:"DL_Finance_R"},{p:"\\\\FS01\\HR",g:"DL_HR_M"}],
+    alerts:[
+      {id:"A-101",txt:"Phishing email from it-support@c0mpany-helpdesk.com sent to Zoe",status:"New",kind:"phish"},
+      {id:"A-102",txt:"MFA fatigue: 14 push prompts for Kim in 3 minutes",status:"New",kind:"mfa"}
+    ],
+    logs:[],
+    tickets:[
+      {id:1,who:"Dave",pri:"High",title:"Account locked out",msg:"Mate, I can't log in. It says my account is locked!",hint:"Open Active Directory and unlock Dave's account.",ok:s=>!s.users.dave.locked},
+      {id:2,who:"Ben",pri:"Med",title:"Can't reach the shared drive",msg:"I just started and I can't open the Shared folder.",hint:"Ben isn't in the group that has access to \\\\FS01\\Shared.",ok:s=>s.users.ben.groups.includes("gg_Staff")},
+      {id:3,who:"Linda",pri:"Med",title:"Needs the Finance folder",msg:"I've been approved for read access to Finance. Now please.",hint:"Add Linda to the Finance read group. Don't give her more than needed.",ok:s=>s.users.linda.groups.includes("DL_Finance_R")&&!s.users.linda.groups.includes("DL_HR_M")},
+      {id:4,who:"Zoe",pri:"High",title:"Suspicious email",msg:"An email from 'IT' is asking for my password. Is it real?",hint:"Check the SIEM and block the phishing sender (alert A-101).",ok:s=>s.alerts[0].status==="Blocked"},
+      {id:5,who:"Kim",pri:"High",title:"Strange MFA prompts",msg:"My phone keeps asking me to approve a login and it isn't me!",hint:"Reset Kim's password and escalate alert A-102. Never approve the prompts.",ok:s=>s.users.kim.pw&&s.alerts[1].status==="Escalated"},
+      {id:6,who:"Tom",pri:"Low",title:"Outlook keeps asking for password",msg:"Outlook asks for my password again and again.",hint:"A password reset in Active Directory will clear the stale credentials.",ok:s=>s.users.tom.pw}
+    ]};
+  log("info","Shift started at Swan River Logistics. Queue loaded.");
+  document.getElementById("over").style.display="none";
+  render();
+}
+
+function log(c,t){const d=new Date().toLocaleTimeString('en-AU',{timeZone:'Australia/Perth'});S.logs.unshift({c,t:`[${d}] ${t}`});}
+function rank(){let r=RANKS[0][1];RANKS.forEach(x=>{if(S.score>=x[0])r=x[1]});return r;}
+
+function act(type,u,extra){
+  const user=S.users[u];
+  if(type==="unlock"){user.locked=false;log("good",`AD: ${user.name} unlocked`);}
+  if(type==="reset"){user.pw=true;user.locked=false;log("good",`AD: Password reset for ${user.name}`);}
+  if(type==="add"){
+    const g=document.getElementById("g_"+u).value;
+    if(!user.groups.includes(g)){user.groups.push(g);log("warn",`AD: ${user.name} added to ${g}`);}
+  }
+  render();
+}
+function alertAct(i,status){
+  S.alerts[i].status=status;
+  log(status==="Blocked"?"good":"warn",`SIEM: ${S.alerts[i].id} marked ${status}`);
+  render();
+}
+function pick(id){const t=S.tickets.find(x=>x.id===id);if(S.solved.includes(id))return;S.sel=id;render();}
+
+function resolve(){
+  const t=S.tickets.find(x=>x.id===S.sel);
+  const note=document.getElementById("note").value.trim();
+  const msg=document.getElementById("msg");
+  if(note.length<10){msg.style.background="#3a2b08";msg.textContent="Write your work notes first (at least a sentence). Good techs document everything.";return;}
+  if(t.ok(S)){
+    S.score+=10;S.solved.push(t.id);S.sel=null;
+    log("good",`CRM: Ticket #${t.id} resolved. Notes saved.`);
+    if(S.solved.length===S.tickets.length){render();end(true);return;}
+  }else{
+    S.patience--;
+    log("crit",`CRM: ${t.who} is not happy. Ticket #${t.id} still broken.`);
+    render();
+    const m=document.getElementById("msg");
+    if(m){m.style.background="#3d1214";m.textContent="❌ Not fixed yet. Hint: "+t.hint;}
+    if(S.patience<=0)end(false);
+    return;
+  }
+  render();
+}
+function end(win){
+  const o=document.getElementById("over");o.style.display="flex";
+  document.getElementById("ot").textContent=win?"🎉 Shift complete!":"😤 The users revolted!";
+  document.getElementById("op").textContent=`Final score: ${S.score}. Rank: ${rank()}.`;
+}
+
+function render(){
+  document.getElementById("score").textContent=S.score;
+  document.getElementById("pat").textContent="❤️".repeat(Math.max(S.patience,0))||"💀";
+  document.getElementById("rank").textContent=rank();
+
+  document.getElementById("tickets").innerHTML=S.tickets.map(t=>{
+    const d=S.solved.includes(t.id);
+    return `<div class="ticket ${d?"done":""} ${S.sel===t.id?"sel":""}" onclick="pick(${t.id})"><b>#${t.id}</b> ${t.title}<span class="pri ${t.pri}">${t.pri}</span><br><span class="info" style="color:var(--mut)">${t.who}</span></div>`}).join("");
+
+  const t=S.tickets.find(x=>x.id===S.sel);
+  document.getElementById("detail").innerHTML=t?`<div style="border-top:1px solid var(--line);padding-top:10px"><b>${t.who} says:</b><br>"${t.msg}"<textarea id="note" placeholder="Work notes: what did you check and what did you change?"></textarea><button class="go" onclick="resolve()">Resolve ticket</button><div class="msg" id="msg"></div></div>`:`<p style="color:var(--mut)">Select a ticket to start.</p>`;
+
+  document.getElementById("ad").innerHTML=`<table><tr><th>User</th><th>Status</th><th>Groups</th><th>Actions</th></tr>`+Object.entries(S.users).map(([k,u])=>`
+    <tr><td><b>${u.name}</b><br><span style="color:var(--mut)">${u.dept}</span></td>
+    <td><span class="chip ${u.locked?"locked":"ok"}">${u.locked?"Locked":"Active"}</span>${u.pw?'<span class="chip">PW reset</span>':""}</td>
+    <td>${u.groups.map(g=>`<span class="chip">${g}</span>`).join("")||"-"}</td>
+    <td><button onclick="act('unlock','${k}')">Unlock</button> <button onclick="act('reset','${k}')">Reset PW</button><br>
+    <select id="g_${k}">${GROUPS.map(g=>`<option>${g}</option>`).join("")}</select> <button onclick="act('add','${k}')">Add</button></td></tr>`).join("")+`</table>`;
+
+  document.getElementById("files").innerHTML=S.folders.map(f=>{
+    const who=Object.values(S.users).filter(u=>u.groups.includes(f.g)).map(u=>u.name.split(" ")[0]);
+    return `<div class="folder">📁 <code>${f.p}</code><br><span style="color:var(--mut)">Access group:</span> <span class="chip">${f.g}</span><br><span style="color:var(--mut)">Who can open it:</span> ${who.join(", ")||"nobody"}</div>`}).join("");
+
+  document.getElementById("alerts").innerHTML=S.alerts.map((a,i)=>`<div class="alert"><b>${a.id}</b> <span class="chip">${a.status}</span><br>${a.txt}<br><br>
+    ${a.kind==="phish"?`<button onclick="alertAct(${i},'Blocked')">Block sender</button> `:`<button onclick="alertAct(${i},'Escalated')">Escalate</button> `}
+    <button onclick="alertAct(${i},'Ignored')">Ignore</button></div>`).join("");
+
+  document.getElementById("log").innerHTML=S.logs.map(l=>`<div class="${l.c}">${l.t}</div>`).join("");
+}
+newGame();
+</script>
+</body>
+</html>
